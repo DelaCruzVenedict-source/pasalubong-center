@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Chat - {{ store.store_name }}{% endblock %}
+{% block content %}
+<section class="chat" aria-label="Chat with the store assistant">
+  <div class="chat-context" id="chat-context" hidden>
+    <span>Asking about: <strong id="chat-product-name"></strong></span>
+    <button type="button" id="chat-clear-product" aria-label="Stop asking about this product">&times;</button>
+  </div>
+
+  <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
+
+  <div class="chat-suggestions" id="chat-suggestions"></div>
+
+  <form class="chat-form" id="chat-form" autocomplete="off">
+    <label class="sr-only" for="chat-input">Your message</label>
+    <textarea id="chat-input" rows="1" placeholder="Type your question..." maxlength="{{ chat_config.maxLength }}"></textarea>
+    <button type="submit" class="btn btn-buy chat-send" id="chat-send">Send</button>
+  </form>
+  <p class="chat-note">The assistant answers from our product list. For anything it can't answer, please contact the store.</p>
+</section>
+<script type="application/json" id="chat-config">{{ chat_config|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
+{% endblock %}

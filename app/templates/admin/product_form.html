@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit product' if product else 'Add product' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit product' if product else 'Add product' }}</h1>
+<form class="panel" method="post" enctype="multipart/form-data"
+      action="{{ url_for('admin.product_edit', product_id=product.id) if product else url_for('admin.product_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="name">Name</label>
+  <input id="name" name="name" type="text" maxlength="120" required value="{{ values.get('name', '') }}">
+  {% if errors.name %}<p class="field-error">{{ errors.name }}</p>{% endif %}
+
+  <label for="description">Description <span class="hint">(shown on the card and used by the AI, max 500 characters)</span></label>
+  <textarea id="description" name="description" maxlength="500" required>{{ values.get('description', '') }}</textarea>
+  {% if errors.description %}<p class="field-error">{{ errors.description }}</p>{% endif %}
+
+  <label for="price">Price (PHP)</label>
+  <input id="price" name="price" type="text" inputmode="decimal" required value="{{ values.get('price', '') }}">
+  {% if errors.price %}<p class="field-error">{{ errors.price }}</p>{% endif %}
+
+  <label for="category">Category <span class="hint">(optional, e.g. Snacks, Handicrafts)</span></label>
+  <input id="category" name="category" type="text" maxlength="60" value="{{ values.get('category') or '' }}">
+  {% if errors.category %}<p class="field-error">{{ errors.category }}</p>{% endif %}
+
+  <label for="ingredients_or_materials">Ingredients or materials <span class="hint">(optional)</span></label>
+  <textarea id="ingredients_or_materials" name="ingredients_or_materials">{{ values.get('ingredients_or_materials') or '' }}</textarea>
+
+  <label for="size_or_weight">Size or weight <span class="hint">(optional, e.g. 250 g pack)</span></label>
+  <input id="size_or_weight" name="size_or_weight" type="text" maxlength="60" value="{{ values.get('size_or_weight') or '' }}">
+  {% if errors.size_or_weight %}<p class="field-error">{{ errors.size_or_weight }}</p>{% endif %}
+
+  <label class="check"><input type="checkbox" name="in_stock"{% if values.get('in_stock') %} checked{% endif %}> In stock</label>
+  <label class="check"><input type="checkbox" name="is_visible"{% if values.get('is_visible') %} checked{% endif %}> Show on the website</label>
+
+  <label for="image">Photo <span class="hint">(JPG, PNG or WEBP)</span></label>
+  {% if product and product.image_path %}
+    <img class="preview" id="preview" src="{{ product.image_path }}" alt="Current photo">
+    <label class="check"><input type="checkbox" name="remove_image"> Remove current photo</label>
+  {% else %}
+    <img class="preview" id="preview" src="" alt="Photo preview" hidden>
+  {% endif %}
+  <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-preview="preview">
+  {% if errors.image %}<p class="field-error">{{ errors.image }}</p>{% endif %}
+
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Save product</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.products') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

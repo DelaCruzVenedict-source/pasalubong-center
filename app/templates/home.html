@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ store.store_name }}{% endblock %}
+{% block content %}
+<section class="gallery" aria-label="Photos of {{ store.store_name }}">
+  {% for img in images %}
+    <figure class="gallery-item">
+      <img src="{{ img.image_path }}" alt="{{ img.caption or store.store_name }}" loading="{{ 'eager' if loop.first else 'lazy' }}">
+    </figure>
+  {% else %}
+    <p class="empty">No photos yet. Staff can add them in the admin panel under Gallery.</p>
+  {% endfor %}
+</section>
+{% endblock %}

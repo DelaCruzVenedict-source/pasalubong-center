@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin.products') }}"><b>{{ stats.products }}</b><span>Total products</span></a>
+  <a class="stat" href="{{ url_for('admin.products') }}"><b>{{ stats.out_of_stock }}</b><span>Out of stock</span></a>
+  <a class="stat" href="{{ url_for('admin.logs') }}"><b>{{ stats.chats_today }}</b><span>Chats today</span></a>
+  <a class="stat" href="{{ url_for('admin.logs') }}"><b>{{ stats.chats_week }}</b><span>Chats this week (since Monday)</span></a>
+  <a class="stat" href="{{ url_for('admin.logs', unanswered=1) }}"><b>{{ stats.unanswered_week }}</b><span>Unanswered questions (7 days)</span></a>
+</div>
+<div class="panel">
+  <h2>Quick actions</h2>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('admin.product_new') }}">Add a product</a>
+    <a class="btn btn-secondary" href="{{ url_for('admin.settings') }}">Edit store info</a>
+    <a class="btn btn-secondary" href="{{ url_for('admin.gallery') }}">Manage Home photos</a>
+  </div>
+  <p class="hint">Changes you make here show on the website and in the AI assistant right away.</p>
+</div>
+{% endblock %}

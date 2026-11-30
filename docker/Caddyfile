@@ -1,0 +1,5 @@
+# Reverse proxy with automatic HTTPS (Let's Encrypt). SITE_URL comes from .env, e.g. https://mystore.example
+{$SITE_URL} {
+	encode gzip
+	reverse_proxy app:{$PORT:8000}
+}

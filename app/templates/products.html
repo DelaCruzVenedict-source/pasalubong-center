@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Products - {{ store.store_name }}{% endblock %}
+{% block content %}
+<section class="product-grid" aria-label="Products">
+  {% for p in products %}
+    <article class="card">
+      <div class="card-photo">
+        {% if p.image_path %}
+          <img src="{{ p.image_path }}" alt="{{ p.name }}" loading="lazy">
+        {% else %}
+          <div class="card-photo-empty">No photo</div>
+        {% endif %}
+        {% if not p.in_stock %}<span class="badge-soldout">Out of stock</span>{% endif %}
+      </div>
+      <div class="card-body">
+        <div class="card-actions">
+          {% if p.in_stock %}
+            <a class="btn btn-buy" href="{{ url_for('public.chat', product=p.id, intent='buy') }}">Buy</a>
+          {% else %}
+            <span class="btn btn-buy is-disabled" aria-disabled="true">Buy</span>
+          {% endif %}
+          <a class="btn btn-ask" href="{{ url_for('public.chat', product=p.id) }}">Ask</a>
+        </div>
+        <div class="card-text">
+          <h2>{{ p.name }}</h2>
+          <p class="price">{{ p.price|money }}</p>
+          <p class="desc">{{ p.description }}</p>
+        </div>
+      </div>
+    </article>
+  {% else %}
+    <p class="empty">No products are listed yet. Please check back soon.</p>
+  {% endfor %}
+</section>
+{% endblock %}

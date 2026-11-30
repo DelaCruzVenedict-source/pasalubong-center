@@ -1,0 +1,10 @@
+# Development with hot reload:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# Edit files in ./app and the site reloads by itself. NOT for production (debug mode is on).
+services:
+  app:
+    environment:
+      NODE_ENV: development
+    entrypoint: ["sh", "-c", "python -m app.manage all && exec flask --app app:create_app run --debug --host 0.0.0.0 --port ${PORT:-8000}"]
+    volumes:
+      - ./app:/app/app

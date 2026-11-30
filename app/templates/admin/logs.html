@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% block title %}Chat logs{% endblock %}
+{% block content %}
+<h1>Chat logs</h1>
+<p class="hint">What customers asked and what the assistant answered. No names or contact details are collected. Use "Unanswered" to see questions the assistant could not answer, then add that information to the product or store settings.</p>
+
+<form class="panel filters" method="get" action="{{ url_for('admin.logs') }}">
+  <div><label for="date_from">From</label><input id="date_from" type="date" name="date_from" value="{{ filters.date_from }}"></div>
+  <div><label for="date_to">To</label><input id="date_to" type="date" name="date_to" value="{{ filters.date_to }}"></div>
+  <div>
+    <label for="product">Product</label>
+    <select id="product" name="product">
+      <option value="">All</option>
+      <option value="general"{% if filters.product == 'general' %} selected{% endif %}>General (no product)</option>
+      {% for p in product_options %}<option value="{{ p.id }}"{% if filters.product == p.id|string %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="check"><input type="checkbox" name="unanswered" value="1"{% if filters.unanswered %} checked{% endif %}> Unanswered only</label>
+  </div>
+  <div class="actions"><button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.logs') }}">Reset</a></div>
+</form>
+
+<p>{{ total }} result(s)</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>When</th><th>Product</th><th>Customer asked</th><th>Assistant answered</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.created_at|local_dt }}</td>
+      <td>{{ r.product_name or '(general)' }}</td>
+      <td class="log-q">{{ r.user_message }}</td>
+      <td class="log-q">{{ r.ai_reply }}</td>
+      <td>{% if r.is_unanswered %}<span class="tag tag-bad">Unanswered</span>{% else %}<span class="tag tag-ok">Answered</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No chats found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if pages > 1 %}
+<div class="pager">
+  {% if page > 1 %}<a class="btn btn-secondary btn-small" href="{{ url_for('admin.logs', page=page-1, **filters) }}">&larr; Newer</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-secondary btn-small" href="{{ url_for('admin.logs', page=page+1, **filters) }}">Older &rarr;</a>{% endif %}
+</div>
+{% endif %}
+
+<form class="panel" method="post" action="{{ url_for('admin.logs_delete') }}" data-confirm="Delete all chat logs older than the number of days you entered? This cannot be undone.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Delete old logs</h2>
+  <label for="days">Delete chats older than (days)</label>
+  <input id="days" name="days" type="number" min="1" value="90" required>
+  <div class="actions"><button class="btn btn-danger" type="submit">Delete old logs</button></div>
+</form>
+{% endblock %}

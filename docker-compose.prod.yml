@@ -1,0 +1,30 @@
+# Production on a VPS, with automatic HTTPS on your own domain:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Set SITE_URL in .env to your address, e.g. https://mystore.example (DNS must already point to this server).
+services:
+  app:
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      COOKIE_SECURE: "true"   # admin cookie only travels over HTTPS
+      TRUST_PROXY: "true"     # read the real visitor IP from Caddy (needed for rate limits)
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_URL: ${SITE_URL:?Set SITE_URL in your .env file, e.g. https://mystore.example}
+      PORT: ${PORT:-8000}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

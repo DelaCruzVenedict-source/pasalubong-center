@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% block title %}Store settings{% endblock %}
+{% macro field(name, label, hint='', kind='text', maxlength=None) %}
+  <label for="{{ name }}">{{ label }} {% if hint %}<span class="hint">({{ hint }})</span>{% endif %}</label>
+  {% if kind == 'textarea' %}
+    <textarea id="{{ name }}" name="{{ name }}">{{ values.get(name) or '' }}</textarea>
+  {% else %}
+    <input id="{{ name }}" name="{{ name }}" type="{{ kind }}"{% if maxlength %} maxlength="{{ maxlength }}"{% endif %} value="{{ values.get(name) or '' }}">
+  {% endif %}
+  {% if errors.get(name) %}<p class="field-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+{% block content %}
+<h1>Store settings</h1>
+<p class="hint">These details appear in the website footer and are used by the AI assistant to answer questions about the store.</p>
+<form class="panel" method="post" enctype="multipart/form-data" action="{{ url_for('admin.settings') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ field('store_name', 'Store name', maxlength=120) }}
+  {{ field('address', 'Address', kind='textarea') }}
+  {{ field('contact_number', 'Contact number', maxlength=40) }}
+  {{ field('email', 'Email', 'optional', kind='email', maxlength=120) }}
+  {{ field('opening_hours', 'Opening hours', 'e.g. Mon-Sat, 8:00 AM - 5:00 PM', kind='textarea') }}
+  {{ field('how_to_order', 'How to order', 'steps for buying: visit, call, message, delivery. The AI uses this', kind='textarea') }}
+  {{ field('payment_delivery_info', 'Payment and delivery', 'optional', kind='textarea') }}
+  {{ field('ai_greeting', 'AI assistant greeting', 'the first message in the chat', kind='textarea') }}
+
+  <h2>Social links <span class="hint">(optional, must start with https://)</span></h2>
+  {% for key in ('facebook', 'instagram', 'tiktok') %}
+    <label for="social_{{ key }}">{{ key|capitalize }}</label>
+    <input id="social_{{ key }}" name="social_{{ key }}" type="url" value="{{ (values.get('social_links') or {}).get(key, '') }}">
+    {% if errors.get('social_' ~ key) %}<p class="field-error">{{ errors['social_' ~ key] }}</p>{% endif %}
+  {% endfor %}
+
+  <h2>Logo</h2>
+  {% if values.get('logo_path') %}<img class="preview" id="logo-preview" src="{{ values.logo_path }}" alt="Current logo">
+  {% else %}<img class="preview" id="logo-preview" src="" alt="Logo preview" hidden>{% endif %}
+  <label for="logo">Replace logo <span class="hint">(square image works best)</span></label>
+  <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" data-preview="logo-preview">
+  {% if errors.logo %}<p class="field-error">{{ errors.logo }}</p>{% endif %}
+
+  <div class="actions"><button class="btn btn-primary" type="submit">Save settings</button></div>
+</form>
+{% endblock %}

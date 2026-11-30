@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}Gallery{% endblock %}
+{% block content %}
+<h1>Home page photos</h1>
+<form class="panel" method="post" enctype="multipart/form-data" action="{{ url_for('admin.gallery_upload') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="images">Add photos <span class="hint">(JPG, PNG or WEBP, you can choose several)</span></label>
+  <input id="images" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+  <label for="caption">Caption <span class="hint">(optional, describes the photo for people using screen readers)</span></label>
+  <input id="caption" name="caption" type="text" maxlength="160">
+  <div class="actions"><button class="btn btn-primary" type="submit">Upload</button></div>
+</form>
+
+<div class="gallery-admin">
+  {% for img in images %}
+  <div class="panel">
+    <img src="{{ img.image_path }}" alt="{{ img.caption or 'Gallery photo' }}">
+    <div>
+      <form method="post" action="{{ url_for('admin.gallery_caption', image_id=img.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="cap-{{ img.id }}">Caption</label>
+        <input id="cap-{{ img.id }}" name="caption" type="text" maxlength="160" value="{{ img.caption or '' }}" placeholder="Caption">
+        <div class="row-actions actions">
+          <button class="btn btn-secondary btn-small" type="submit">Save caption</button>
+        </div>
+      </form>
+      <div class="row-actions actions">
+        {% for d in ('up', 'down') %}
+        <form class="inline-form" method="post" action="{{ url_for('admin.gallery_move', image_id=img.id, direction=d) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-secondary btn-small" type="submit" aria-label="Move {{ d }}">{{ '↑ Up' if d == 'up' else '↓ Down' }}</button>
+        </form>
+        {% endfor %}
+        <form class="inline-form" method="post" action="{{ url_for('admin.gallery_delete', image_id=img.id) }}" data-confirm="Delete this photo?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-small" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <p class="empty">No photos yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

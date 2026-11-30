@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1>Products</h1>
+<div class="toolbar">
+  <a class="btn btn-primary" href="{{ url_for('admin.product_new') }}">+ Add product</a>
+  <form method="get" action="{{ url_for('admin.products') }}" class="toolbar">
+    <label class="sr-only" for="q">Search products</label>
+    <input id="q" type="text" name="q" value="{{ q }}" placeholder="Search by name or category">
+    <button class="btn btn-secondary" type="submit">Search</button>
+    {% if q %}<a class="btn btn-secondary" href="{{ url_for('admin.products') }}">Clear</a>{% endif %}
+  </form>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Photo</th><th>Name</th><th>Price</th><th>Stock</th><th>Shown</th><th>Order</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td>{% if p.image_path %}<img class="thumb" src="{{ p.image_path }}" alt="">{% else %}<span class="tag">none</span>{% endif %}</td>
+      <td><strong>{{ p.name }}</strong><br><span class="hint">{{ p.category or '' }}</span></td>
+      <td>{{ p.price|money }}</td>
+      <td>
+        <form class="inline-form" method="post" action="{{ url_for('admin.product_toggle', product_id=p.id, field='in_stock') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if p.in_stock %}<button class="tag tag-ok tag-btn" type="submit" title="Click to mark out of stock">In stock</button>
+          {% else %}<button class="tag tag-bad tag-btn" type="submit" title="Click to mark in stock">Out of stock</button>{% endif %}
+        </form>
+      </td>
+      <td>
+        <form class="inline-form" method="post" action="{{ url_for('admin.product_toggle', product_id=p.id, field='is_visible') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if p.is_visible %}<button class="tag tag-ok tag-btn" type="submit" title="Click to hide">Visible</button>
+          {% else %}<button class="tag tag-btn" type="submit" title="Click to show">Hidden</button>{% endif %}
+        </form>
+      </td>
+      <td>
+        {% for d, label in (('up', 'Move up'), ('down', 'Move down')) %}
+        <form class="inline-form" method="post" action="{{ url_for('admin.product_move', product_id=p.id, direction=d) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-secondary btn-small" type="submit" aria-label="{{ label }}: {{ p.name }}">{{ '↑' if d == 'up' else '↓' }}</button>
+        </form>
+        {% endfor %}
+      </td>
+      <td>
+        <div class="row-actions">
+          <a class="btn btn-secondary btn-small" href="{{ url_for('admin.product_edit', product_id=p.id) }}">Edit</a>
+          <form class="inline-form" method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}"
+                data-confirm="Delete &quot;{{ p.name }}&quot;? This cannot be undone.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger btn-small" type="submit">Delete</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">{% if q %}No products match "{{ q }}".{% else %}No products yet. Click "Add product".{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="hint">The arrows change the order on the Product page. Hidden products are not shown on the website and the AI assistant does not know about them.</p>
+{% endblock %}

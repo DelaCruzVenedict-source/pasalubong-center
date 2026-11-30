@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+docs/
+*.sqlite3
+uploads/
+dev.sqlite3
+README.md
+docker-compose*.yml
+Dockerfile
